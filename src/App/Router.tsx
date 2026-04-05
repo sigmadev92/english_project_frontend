@@ -4,6 +4,9 @@ import InvalidRoute from "../pages/Error";
 import Home from "../pages/Home";
 import Contact from "../pages/Contact";
 import About from "../pages/About";
+import Register from "../pages/Register";
+import Login from "../pages/Login";
+import RecoverPassword from "../pages/RecoverPassword";
 const CustomRouter = () => {
   const router = createBrowserRouter([
     {
@@ -14,6 +17,14 @@ const CustomRouter = () => {
         {
           index: true,
           element: <Home />,
+        },
+        {
+          path: "out",
+          children: [
+            { path: "register", element: <Register /> },
+            { path: "login", element: <Login /> },
+            { path: "password/recover", element: <RecoverPassword /> },
+          ],
         },
         {
           path: "contact",

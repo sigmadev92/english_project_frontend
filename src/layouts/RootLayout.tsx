@@ -6,7 +6,7 @@ const RootLayout = () => {
   return (
     <div className="h-screen ">
       <Navbar />
-      <main className="h-full mt-4 border-black">
+      <main className="h-full mt-0 border-black">
         <Outlet />
       </main>
       <Footer />
