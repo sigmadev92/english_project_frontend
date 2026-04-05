@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+section {
+  padding-top: 2.5rem;
+  height: 100%;
+}
+
+ul {
+  list-style: none;
+  display: flex;
+  gap: 0.5rem;
+}
+@utility border-light {
+  @apply rounded border-[0.5px] border-blue-200 dark:border-blue-950;
+}
+
+@utility center {
+  @apply flex flex-col justify-center items-center;
+}
+@utility extreme {
+  @apply flex justify-between items-center;
+}
+
+@utility theme {
+  @apply bg-white text-black dark:bg-black dark:text-white;
+}
