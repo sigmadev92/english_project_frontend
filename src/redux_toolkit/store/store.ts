@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { themeReducer } from "../reducers/themeReducer";
+import { userReducer } from "../reducers/userReducer";
 
 const store = configureStore({
   reducer: {
     theme: themeReducer,
+    user: userReducer,
   },
 });
 

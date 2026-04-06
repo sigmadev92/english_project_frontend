@@ -4,22 +4,24 @@ import TextInput from "../../components/ui/TextInput";
 import toast from "react-hot-toast";
 import { LockIcon, Mail } from "lucide-react";
 import CustomButton from "../../components/ui/CustomButton";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../../redux_toolkit/store/hooks";
 import { LoaderActions } from "../../redux_toolkit/reducers/loaderReducer";
 
 // import { UserActions } from "../../redux_toolkit/reducers/userReducer";
 import { usersURL } from "../../constants/urls/backend";
-
+import type { User } from "../../types/user";
+import { userActions } from "../../redux_toolkit/reducers/userReducer";
+import { useAppSelector } from "../../redux_toolkit/store/hooks";
 const Login = () => {
   const [formData, setFormData] = useState({
-    fullName: "",
     email: "",
     password: "",
   });
   const { email, password } = formData;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { loggedIn } = useAppSelector((state) => state.user);
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
@@ -44,16 +46,18 @@ const Login = () => {
         }),
       });
 
-      const data = await response.json();
-      if (data.success) {
-        dispatch(LoaderActions.stopLoader());
-        // dispatch(UserActions.setUser(data.user));
-        toast.success("Logged in successfully");
-        navigate("/");
-      } else {
-        dispatch(LoaderActions.stopLoader());
-        toast.error(data.message);
+      if (!response.ok) {
+        const data: { message: string } = await response.json();
+        throw new Error(data.message);
       }
+
+      const data: { user: User } = await response.json();
+
+      dispatch(userActions.loginUser(data.user));
+      dispatch(LoaderActions.stopLoader());
+      // dispatch(UserActions.setUser(data.user));
+      toast.success("Logged in successfully");
+      navigate("/");
     } catch (error: unknown) {
       console.log(error);
       dispatch(LoaderActions.stopLoader());
@@ -62,77 +66,81 @@ const Login = () => {
   }
   return (
     <section className="theme relative">
-      <div className=" w-full h-full flex">
-        <div className="h-full w-[65%] relative ">
-          {/* <img
+      {loggedIn ? (
+        <Navigate to={"/"} />
+      ) : (
+        <div className=" w-full h-full flex">
+          <div className="h-full w-[65%] relative ">
+            {/* <img
             alt="login-right"
             src={images["forDashboard"].src}
             className="h-full"
           /> */}
-          <div className="absolute w-full h-full top-0 left-0 flex justify-center items-center"></div>
-        </div>
-        <div
-          className={` w-[90%] sm:w-[35%] h-full flex flex-col justify-center items-center`}
-        >
-          <div className="w-[90%]">
-            <h3 className=" text-3xl text-center font-bold">Sign In </h3>
-            <form
-              onSubmit={(e) => handleSubmit(e)}
-              className="flex flex-col gap-4 mx-auto items-center"
-            >
-              <TextInput
-                label="Email"
-                variant="regular"
-                placeholder="email here"
-                name="email"
-                inputType="email"
-                value={email}
-                icon={<Mail size={15} />}
-                handleChange={handleChange}
-              />
-              <TextInput
-                label="Password"
-                placeholder="**********"
-                variant="regular"
-                name="password"
-                inputType="password"
-                value={password}
-                icon={<LockIcon size={15} />}
-                handleChange={handleChange}
-              />
-              <CustomButton btnType="submit" variant="submit">
-                Login
-              </CustomButton>
-            </form>
-            <p className="text-center my-2">-----OR-----</p>
-            <div className="flex justify-center">
-              <CustomButton className="" variant="regular-dark">
-                <span className="flex gap-2 items-center">
-                  <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Google_Favicon_2025.svg"
-                    className="w-4 h-4"
-                  />{" "}
-                  Sign In with Google
-                </span>
-              </CustomButton>
-            </div>
-            <div className="flex justify-between mt-3">
-              <p>
-                Don't have an account?{" "}
-                <NavLink to={"/out/register"} className={"hover:underline"}>
-                  Register
-                </NavLink>
-              </p>
-              <NavLink
-                to={"/out/password/recover"}
-                className={"hover:underline"}
+            <div className="absolute w-full h-full top-0 left-0 flex justify-center items-center"></div>
+          </div>
+          <div
+            className={` w-[90%] sm:w-[35%] h-full flex flex-col justify-center items-center`}
+          >
+            <div className="w-[90%]">
+              <h3 className=" text-3xl text-center font-bold">Sign In </h3>
+              <form
+                onSubmit={(e) => handleSubmit(e)}
+                className="flex flex-col gap-4 mx-auto items-center"
               >
-                Forgot Password
-              </NavLink>
+                <TextInput
+                  label="Email"
+                  variant="regular"
+                  placeholder="email here"
+                  name="email"
+                  inputType="email"
+                  value={email}
+                  icon={<Mail size={15} />}
+                  handleChange={handleChange}
+                />
+                <TextInput
+                  label="Password"
+                  placeholder="**********"
+                  variant="regular"
+                  name="password"
+                  inputType="password"
+                  value={password}
+                  icon={<LockIcon size={15} />}
+                  handleChange={handleChange}
+                />
+                <CustomButton btnType="submit" variant="submit">
+                  Login
+                </CustomButton>
+              </form>
+              <p className="text-center my-2">-----OR-----</p>
+              <div className="flex justify-center">
+                <CustomButton className="" variant="regular-dark">
+                  <span className="flex gap-2 items-center">
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Google_Favicon_2025.svg"
+                      className="w-4 h-4"
+                    />{" "}
+                    Sign In with Google
+                  </span>
+                </CustomButton>
+              </div>
+              <div className="flex justify-between mt-3">
+                <p>
+                  Don't have an account?{" "}
+                  <NavLink to={"/out/register"} className={"hover:underline"}>
+                    Register
+                  </NavLink>
+                </p>
+                <NavLink
+                  to={"/out/password/recover"}
+                  className={"hover:underline"}
+                >
+                  Forgot Password
+                </NavLink>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };

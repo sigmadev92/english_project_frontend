@@ -20,6 +20,7 @@ import styles from "./register.module.css";
 import { useAppDispatch } from "../../redux_toolkit/store/hooks";
 import { LoaderActions } from "../../redux_toolkit/reducers/loaderReducer";
 import { usersURL } from "../../constants/urls/backend";
+import type { RegResUser } from "../../types/user";
 const Register = () => {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -68,15 +69,18 @@ const Register = () => {
         }),
       });
 
-      const data = await response.json();
-      if (data.success) {
-        dispatch(LoaderActions.stopLoader());
-        toast.success("Registered successfully");
-        navigate("/out/login");
-      } else {
-        dispatch(LoaderActions.stopLoader());
-        toast.error(data.message);
+      if (!response.ok) {
+        throw new Error("Registration failed");
       }
+
+      const data: { user: RegResUser; message?: string } =
+        await response.json();
+
+      dispatch(LoaderActions.stopLoader());
+      toast.success(
+        data.user.fullName.firstName + ", You are Registered successfully ",
+      );
+      navigate("/out/login");
     } catch (error: unknown) {
       console.log(error);
       dispatch(LoaderActions.stopLoader());
@@ -84,7 +88,7 @@ const Register = () => {
     }
   }
   return (
-    <section className={`pt-11 theme h-full`}>
+    <section className={`theme h-full`}>
       {/* <img src={images["forDashboard"].src} className="h-screen w-full" /> */}
       <div className="top-0 left-0 w-full h-full flex justify-center gap-8 items-center">
         <div className="hidden sm:block w-[40%] shadow-md rounded-xl h-[400px] shadow-blue-300">

@@ -7,6 +7,11 @@ import About from "../pages/About";
 import Register from "../pages/Register";
 import Login from "../pages/Login";
 import RecoverPassword from "../pages/RecoverPassword";
+import { Dashboard } from "../pages/Dashboard";
+import Logout from "../pages/Logout";
+import { PreventExposed } from "../components/controlRoutes/PreventExposed";
+import SubLayout from "../layouts/SubLayout";
+import { ProtectSensitive } from "../components/controlRoutes/ProtectSensitive";
 const CustomRouter = () => {
   const router = createBrowserRouter([
     {
@@ -20,10 +25,30 @@ const CustomRouter = () => {
         },
         {
           path: "out",
+          element: (
+            <PreventExposed>
+              <SubLayout />
+            </PreventExposed>
+          ),
           children: [
             { path: "register", element: <Register /> },
             { path: "login", element: <Login /> },
             { path: "password/recover", element: <RecoverPassword /> },
+            { path: "logout", element: <Logout /> },
+          ],
+        },
+        {
+          path: "in",
+          element: (
+            <ProtectSensitive>
+              <SubLayout />
+            </ProtectSensitive>
+          ),
+          children: [
+            {
+              path: "dashboard",
+              element: <ProtectSensitive children={<Dashboard />} />,
+            },
           ],
         },
         {
